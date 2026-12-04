@@ -750,6 +750,14 @@ local function write_config(job, opts)
         "header = " .. cfg_quote("Accept: " .. (opts.accept or "*/*")),
         "header = " .. cfg_quote("Referer: " .. (opts.referer or Config.LOGIN_URL)),
     }
+    -- Kindle's system curl may use an older CA store than KOReader.
+    local koreader_dir = os.getenv("KOREADER_DIR")
+    if koreader_dir and koreader_dir ~= "" then
+        local ca_bundle = koreader_dir .. "/data/ca-bundle.crt"
+        if exists(ca_bundle) then
+            lines[#lines + 1] = "cacert = " .. cfg_quote(ca_bundle)
+        end
+    end
     if opts.origin then
         lines[#lines + 1] = "header = " .. cfg_quote("Origin: " .. opts.origin)
     end
